@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>عليان ALYAN</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: #111111;
+    color: #eee8d8;
+    font-family: Tahoma, Arial, sans-serif;
+}
+header {
+    padding: 28px 20px;
+    text-align: center;
+    border-bottom: 1px solid #8e7134;
+}
+h1 {
+    color: #d6ad55;
+    font-size: 36px;
+    margin: 5px;
+}
+header p { color: #c5b58f; }
+main { padding: 20px; max-width: 600px; margin: auto; }
+.card {
+    background: #202020;
+    border: 1px solid #65512c;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+h2 { color: #d6ad55; margin-top: 0; }
+button {
+    background: #b18b40;
+    color: #111;
+    border: 0;
+    padding: 13px 20px;
+    border-radius: 9px;
+    font-weight: bold;
+    font-size: 16px;
+    margin: 5px;
+    cursor: pointer;
+}
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin: 7px 0 14px;
+    border-radius: 8px;
+    border: 1px solid #806735;
+    background: #151515;
+    color: white;
+    font-size: 16px;
+}
+.record {
+    border-bottom: 1px solid #51452f;
+    padding: 12px 0;
+    line-height: 1.9;
+}
+footer {
+    text-align: center;
+    color: #b59a60;
+    padding: 25px;
+    font-size: 13px;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <img src="./icons/icon-192.png"
+         alt="شعار عليان"
+         style="width:110px;height:110px;object-fit:contain;border-radius:18px;">
+    <h1>عليان</h1>
+    <p>ALYAN - إدارة الإبل</p>
+</header>
+
+<main>
+    <section class="card">
+        <h2>إدارة الضراب</h2>
+        <p>إجمالي الضراب: <strong id="total">0</strong></p>
+        <p>مواعيد الولادة القادمة: <strong id="upcoming">0</strong></p>
+        <button onclick="showSection('birth')">الضراب</button>
+        <button onclick="showSection('vaccine')">التطعيمات</button>
+    </section>
+
+    <section class="card" id="birth">
+        <h2>إضافة سجل جديد</h2>
+        <label>اسم الناقة</label>
+        <input id="camelName" placeholder="اكتب اسم الناقة">
+        <label>تاريخ الضراب</label>
+        <input id="breedDate" type="date">
+        <button onclick="addBirth()">حفظ السجل</button>
+        <div id="birthList"></div>
+    </section>
+
+    <section class="card" id="vaccine" style="display:none">
+        <h2>تسجيل تطعيم</h2>
+        <label>اسم الناقة</label>
+        <input id="vName" placeholder="اسم الناقة">
+        <label>نوع التطعيم</label>
+        <input id="vType" placeholder="نوع التطعيم">
+        <label>تاريخ التطعيم</label>
+        <input id="vDate" type="date">
+        <label>موعد التطعيم القادم</label>
+        <input id="vNext" type="date">
+        <button onclick="addVaccine()">حفظ التطعيم</button>
+        <div id="vaccineList"></div>
+    </section>
+</main>
+
+<footer>
+    تصميم أبو فهد
+0554727575
+</footer>
+
+<script>
+let births = JSON.parse(localStorage.getItem("alyanBirths") || "[]");
+let vaccines = JSON.parse(localStorage.getItem("alyanVaccines") || "[]");
+
+function save() {
+    localStorage.setItem("alyanBirths", JSON.stringify(births));
+    localStorage.setItem("alyanVaccines", JSON.stringify(vaccines));
+}
+
+function showSection(id) {
+    document.getElementById("birth").style.display = id === "birth" ? "block" : "none";
+    document.getElementById("vaccine").style.display = id === "vaccine" ? "block" : "none";
+}
+
+function addBirth() {
+    let name = document.getElementById("camelName").value.trim();
+    let date = document.getElementById("breedDate").value;
+    if (!name || !date) return alert("أدخل اسم الناقة وتاريخ الضراب");
+    let birthDate = new Date(date + "T12:00:00");
+    birthDate.setFullYear(birthDate.getFullYear() + 1);
+    births.push({name, date, birth: birthDate.toISOString().slice(0,10)});
+    save();
+    render();
+    document.getElementById("camelName").value = "";
+    document.getElementById("breedDate").value = "";
+}
+
+function addVaccine() {
+    let name = document.getElementById("vName").value.trim();
+    let type = document.getElementById("vType").value.trim();
+    let date = document.getElementById("vDate").value;
+    let next = document.getElementById("vNext").value;
+    if (!name || !type || !date || !next) return alert("أكمل جميع البيانات");
+    vaccines.push({name, type, date, next});
+    save();
+    render();
+    document.getElementById("vName").value = "";
+    document.getElementById("vType").value = "";
+    document.getElementById("vDate").value = "";
+    document.getElementById("vNext").value = "";
+}
+
+function removeRecord(type, index) {
+    if (!confirm("هل تريد حذف السجل؟")) return;
+    if (type === "birth") births.splice(index, 1);
+    else vaccines.splice(index, 1);
+    save();
+    render();
+}
+
+function render() {
+    document.getElementById("total").textContent = births.length;
+    let today = new Date().toISOString().slice(0,10);
+    document.getElementById("upcoming").textContent =
+        births.filter(x => x.birth >= today).length;
+
+    document.getElementById("birthList").innerHTML = births.map((x,i) =>
+        `<div class="record"><b>${escapeHTML(x.name)}</b><br>
+        تاريخ الضراب: ${x.date}<br>تاريخ الولادة المتوقع: ${x.birth}<br>
+        <button onclick="removeRecord('birth',${i})">حذف</button></div>`
+    ).join("");
+
+    document.getElementById("vaccineList").innerHTML = vaccines.map((x,i) =>
+        `<div class="record"><b>${escapeHTML(x.name)}</b><br>
+        التطعيم: ${escapeHTML(x.type)}<br>
+        تاريخ التطعيم: ${x.date}<br>
+        القادم: ${x.next}<br>
+        <button onclick="removeRecord('vaccine',${i})">حذف</button></div>`
+    ).join("");
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, c => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    })[c]);
+}
+
+render();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js");
+    });
+}
+</script></body>
+</html>
