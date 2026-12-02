@@ -1,208 +1,403 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#111111">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121212">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>عليان ALYAN</title>
 <style>
-* { box-sizing: border-box; }
-body {
-    margin: 0;
-    background: #111111;
-    color: #eee8d8;
-    font-family: Tahoma, Arial, sans-serif;
+:root {
+  --bg:#121212; --panel:#242424; --gold:#D6B46A; --ivory:#F5F0E5;
+  --muted:#B9AD98; --danger:#E58B7D; --line:#403722;
 }
-header {
-    padding: 28px 20px;
-    text-align: center;
-    border-bottom: 1px solid #8e7134;
-}
-h1 {
-    color: #d6ad55;
-    font-size: 36px;
-    margin: 5px;
-}
-header p { color: #c5b58f; }
-main { padding: 20px; max-width: 600px; margin: auto; }
-.card {
-    background: #202020;
-    border: 1px solid #65512c;
-    border-radius: 14px;
-    padding: 20px;
-    margin-bottom: 18px;
-}
-h2 { color: #d6ad55; margin-top: 0; }
-button {
-    background: #b18b40;
-    color: #111;
-    border: 0;
-    padding: 13px 20px;
-    border-radius: 9px;
-    font-weight: bold;
-    font-size: 16px;
-    margin: 5px;
-    cursor: pointer;
-}
-input, select {
-    width: 100%;
-    padding: 12px;
-    margin: 7px 0 14px;
-    border-radius: 8px;
-    border: 1px solid #806735;
-    background: #151515;
-    color: white;
-    font-size: 16px;
-}
-.record {
-    border-bottom: 1px solid #51452f;
-    padding: 12px 0;
-    line-height: 1.9;
-}
-footer {
-    text-align: center;
-    color: #b59a60;
-    padding: 25px;
-    font-size: 13px;
-}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ivory);font-family:Tahoma,Arial,sans-serif}
+body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+button,input{font:inherit}
+.app{width:min(100%,720px);margin:auto;padding:0 18px}
+header{display:flex;align-items:center;gap:12px;padding:22px 0 8px}
+.logo{width:52px;height:52px;object-fit:contain;border-radius:12px}
+.brand h1{margin:0;color:var(--gold);font-size:31px;line-height:1.3}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+main{padding-bottom:18px}
+.view-title{font-size:21px;color:var(--gold);font-weight:bold;margin:14px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.stat{background:var(--panel);border-radius:18px;padding:15px;min-width:0}
+.stat .label{font-size:12px;color:var(--muted);line-height:1.6}
+.stat .number{font-size:29px;font-weight:bold;color:var(--gold);margin-top:9px}
+.primary{width:100%;min-height:56px;border:0;border-radius:15px;background:var(--gold);color:var(--bg);font-weight:bold;font-size:16px;padding:12px 16px;cursor:pointer}
+.section-heading{color:var(--gold);font-size:19px;font-weight:bold;margin:22px 0 12px}
+.card{background:var(--panel);border-radius:17px;padding:16px;margin:0 0 12px}
+.record-name{font-size:21px;color:var(--gold);font-weight:bold;margin-bottom:10px;overflow-wrap:anywhere}
+.detail{font-size:14px;line-height:1.9;color:var(--ivory)}
+.status{font-weight:bold;color:var(--gold);margin-top:8px;font-size:14px;line-height:1.8}
+.status.late{color:var(--danger)}
+.actions{display:flex;justify-content:flex-start;gap:4px;margin-top:6px}
+.ghost{border:0;background:transparent;color:var(--gold);padding:8px 12px;border-radius:9px;cursor:pointer;font-weight:bold}
+.ghost.danger{color:var(--danger)}
+.empty{text-align:center;color:var(--muted);padding:48px 10px}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid #37322a;padding:7px 6px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);max-width:720px;margin:auto}
+nav button{background:transparent;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:5px 1px;cursor:pointer}
+nav button .ico{font-size:21px;line-height:1.1}
+nav button .txt{font-size:10px;white-space:nowrap}
+nav button.active{color:var(--gold)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px 0 4px}
+.field{margin:0 0 13px}
+label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+input{width:100%;background:#1b1b1b;color:var(--ivory);border:1px solid #776644;border-radius:10px;padding:12px;font-size:16px;min-height:46px;color-scheme:dark}
+input:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+.searchbox{margin:14px 0}
+.modal-backdrop{position:fixed;inset:0;background:#000b;z-index:10;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.show{display:flex}
+.modal{width:min(100%,520px);max-height:88dvh;overflow:auto;background:var(--panel);border:1px solid #51452f;border-radius:18px;padding:20px}
+.modal h2{color:var(--gold);font-size:19px;margin:0 0 18px}
+.modal-actions{display:flex;justify-content:flex-start;gap:8px;margin-top:18px}
+.modal-actions button{min-width:90px}
+.secondary{background:#35312a;color:var(--ivory);border:1px solid #65583e;border-radius:10px;padding:11px 16px;cursor:pointer}
+.small-note{color:var(--muted);font-size:12px;line-height:1.7}
+.about-title{font-size:25px;color:var(--gold);font-weight:bold}
+@media(min-width:600px){.app{padding-left:24px;padding-right:24px}.logo{width:58px;height:58px}}
 </style>
 </head>
 <body>
+<div class="app">
+  <header>
+    <img class="logo" src="./icons/icon-192.png" alt="شعار عليان">
+    <div class="brand"><h1>عليان</h1><p>ALYAN | إدارة الإبل</p></div>
+  </header>
+  <main id="main"></main>
+  <footer>تصميم أبو فهد | 0554727575</footer>
+</div>
 
-<header>
-    <img src="./icons/icon-192.png"
-         alt="شعار عليان"
-         style="width:110px;height:110px;object-fit:contain;border-radius:18px;">
-    <h1>عليان</h1>
-    <p>ALYAN - إدارة الإبل</p>
-</header>
+<nav aria-label="التنقل الرئيسي">
+  <button data-tab="الرئيسية" class="active"><span class="ico">⌂</span><span class="txt">الرئيسية</span></button>
+  <button data-tab="السجلات"><span class="ico">▤</span><span class="txt">السجلات</span></button>
+  <button data-tab="التطعيمات"><span class="ico">✚</span><span class="txt">التطعيمات</span></button>
+  <button data-tab="بحث"><span class="ico">⌕</span><span class="txt">بحث</span></button>
+  <button data-tab="الإعدادات"><span class="ico">⚙</span><span class="txt">الإعدادات</span></button>
+</nav>
 
-<main>
-    <section class="card">
-        <h2>إدارة الضراب</h2>
-        <p>إجمالي الضراب: <strong id="total">0</strong></p>
-        <p>مواعيد الولادة القادمة: <strong id="upcoming">0</strong></p>
-        <button onclick="showSection('birth')">الضراب</button>
-        <button onclick="showSection('vaccine')">التطعيمات</button>
-    </section>
-
-    <section class="card" id="birth">
-        <h2>إضافة سجل جديد</h2>
-        <label>اسم الناقة</label>
-        <input id="camelName" placeholder="اكتب اسم الناقة">
-        <label>تاريخ الضراب</label>
-        <input id="breedDate" type="date">
-        <button onclick="addBirth()">حفظ السجل</button>
-        <div id="birthList"></div>
-    </section>
-
-    <section class="card" id="vaccine" style="display:none">
-        <h2>تسجيل تطعيم</h2>
-        <label>اسم الناقة</label>
-        <input id="vName" placeholder="اسم الناقة">
-        <label>نوع التطعيم</label>
-        <input id="vType" placeholder="نوع التطعيم">
-        <label>تاريخ التطعيم</label>
-        <input id="vDate" type="date">
-        <label>موعد التطعيم القادم</label>
-        <input id="vNext" type="date">
-        <button onclick="addVaccine()">حفظ التطعيم</button>
-        <div id="vaccineList"></div>
-    </section>
-</main>
-
-<footer>
-    تصميم أبو فهد
-0554727575
-</footer>
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+  <div class="modal" id="modalContent"></div>
+</div>
 
 <script>
-let births = JSON.parse(localStorage.getItem("alyanBirths") || "[]");
-let vaccines = JSON.parse(localStorage.getItem("alyanVaccines") || "[]");
+"use strict";
 
-function save() {
-    localStorage.setItem("alyanBirths", JSON.stringify(births));
-    localStorage.setItem("alyanVaccines", JSON.stringify(vaccines));
+const KEY_RECORDS = "alyan_records_v2";
+const KEY_VACCINATIONS = "alyan_vaccinations_v2";
+const LEGACY_BIRTHS = "alyanBirths";
+const LEGACY_VACCINES = "alyanVaccines";
+
+function safeParse(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) { return null; }
+}
+function makeId() {
+  return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() :
+    "alyan-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+}
+function parseDateToLocalNoon(value) {
+  if (typeof value === "number") return value;
+  const parts = String(value || "").split("-").map(Number);
+  if (parts.length !== 3 || !parts.every(Number.isFinite)) return Date.now();
+  return new Date(parts[0], parts[1]-1, parts[2], 12, 0, 0, 0).getTime();
+}
+function formatDate(timestamp) {
+  return new Intl.DateTimeFormat("ar-SA-u-ca-gregory", {
+    day:"2-digit", month:"2-digit", year:"numeric"
+  }).format(new Date(timestamp));
+}
+function dateInputValue(timestamp) {
+  const d = new Date(timestamp);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function startOfToday() {
+  const d = new Date(); d.setHours(0,0,0,0); return d.getTime();
+}
+function addOneYear(timestamp) {
+  const d = new Date(timestamp);
+  const month = d.getMonth(), day = d.getDate();
+  d.setFullYear(d.getFullYear()+1);
+  if (month === 1 && day === 29 && d.getMonth() === 2) {
+    d.setMonth(1, 28);
+  }
+  return d.getTime();
+}
+function dayDiff(target) {
+  return Math.floor((new Date(target).setHours(0,0,0,0) - startOfToday()) / 86400000);
 }
 
-function showSection(id) {
-    document.getElementById("birth").style.display = id === "birth" ? "block" : "none";
-    document.getElementById("vaccine").style.display = id === "vaccine" ? "block" : "none";
+// ترحيل بيانات نسخة الآيفون القديمة إلى بنية أندرويد دون حذف المفاتيح القديمة.
+function loadInitialData() {
+  let records = safeParse(KEY_RECORDS);
+  let vaccinations = safeParse(KEY_VACCINATIONS);
+
+  if (!Array.isArray(records)) {
+    const oldBirths = safeParse(LEGACY_BIRTHS);
+    records = Array.isArray(oldBirths) ? oldBirths.map(item => ({
+      id: item.id || makeId(),
+      name: String(item.name || ""),
+      breedingDate: parseDateToLocalNoon(item.date || item.breedingDate)
+    })) : [];
+    localStorage.setItem(KEY_RECORDS, JSON.stringify(records));
+  }
+
+  if (!Array.isArray(vaccinations)) {
+    const oldVaccines = safeParse(LEGACY_VACCINES);
+    vaccinations = Array.isArray(oldVaccines) ? oldVaccines.map(item => ({
+      id: item.id || makeId(),
+      camelId: item.camelId || "",
+      camelName: String(item.camelName || item.name || ""),
+      vaccineType: String(item.vaccineType || item.type || ""),
+      vaccinationDate: parseDateToLocalNoon(item.vaccinationDate || item.date),
+      nextVaccinationDate: parseDateToLocalNoon(item.nextVaccinationDate || item.next)
+    })) : [];
+    localStorage.setItem(KEY_VACCINATIONS, JSON.stringify(vaccinations));
+  }
+  return { records, vaccinations };
 }
 
-function addBirth() {
-    let name = document.getElementById("camelName").value.trim();
-    let date = document.getElementById("breedDate").value;
-    if (!name || !date) return alert("أدخل اسم الناقة وتاريخ الضراب");
-    let birthDate = new Date(date + "T12:00:00");
-    birthDate.setFullYear(birthDate.getFullYear() + 1);
-    births.push({name, date, birth: birthDate.toISOString().slice(0,10)});
-    save();
-    render();
-    document.getElementById("camelName").value = "";
-    document.getElementById("breedDate").value = "";
-}
+const initial = loadInitialData();
+let records = initial.records;
+let vaccinations = initial.vaccinations;
+let selectedTab = "الرئيسية";
+let searchTerm = "";
 
-function addVaccine() {
-    let name = document.getElementById("vName").value.trim();
-    let type = document.getElementById("vType").value.trim();
-    let date = document.getElementById("vDate").value;
-    let next = document.getElementById("vNext").value;
-    if (!name || !type || !date || !next) return alert("أكمل جميع البيانات");
-    vaccines.push({name, type, date, next});
-    save();
-    render();
-    document.getElementById("vName").value = "";
-    document.getElementById("vType").value = "";
-    document.getElementById("vDate").value = "";
-    document.getElementById("vNext").value = "";
+function saveRecords() {
+  localStorage.setItem(KEY_RECORDS, JSON.stringify(records));
 }
-
-function removeRecord(type, index) {
-    if (!confirm("هل تريد حذف السجل؟")) return;
-    if (type === "birth") births.splice(index, 1);
-    else vaccines.splice(index, 1);
-    save();
-    render();
+function saveVaccinations() {
+  localStorage.setItem(KEY_VACCINATIONS, JSON.stringify(vaccinations));
 }
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
+function statusText(target, noun) {
+  const days = dayDiff(target);
+  if (days > 0) return {text:`متبقي ${days} يوم ${noun}`, late:false};
+  if (days === 0) return {text:`موعد ${noun} اليوم`, late:false};
+  return {text:`متأخر عن موعد ${noun} بـ ${Math.abs(days)} يوم`, late:true};
+}
+function recordCard(record) {
+  const birth = addOneYear(record.breedingDate);
+  const status = statusText(birth, "الولادة");
+  return `<article class="card">
+    <div class="record-name">${esc(record.name)}</div>
+    <div class="detail">تاريخ الضراب: ${formatDate(record.breedingDate)}</div>
+    <div class="detail">تاريخ الولادة: ${formatDate(birth)}</div>
+    <div class="status ${status.late ? "late" : ""}">${status.text}</div>
+    <div class="actions">
+      <button class="ghost" data-action="edit-record" data-id="${esc(record.id)}">تعديل</button>
+      <button class="ghost danger" data-action="delete-record" data-id="${esc(record.id)}">حذف</button>
+    </div>
+  </article>`;
+}
+function vaccinationCard(v) {
+  const status = statusText(v.nextVaccinationDate, "التطعيم القادم");
+  return `<article class="card">
+    <div class="record-name">${esc(v.camelName)}</div>
+    <div class="detail">نوع التطعيم: ${esc(v.vaccineType)}</div>
+    <div class="detail">تاريخ التطعيم: ${formatDate(v.vaccinationDate)}</div>
+    <div class="detail">التطعيم القادم: ${formatDate(v.nextVaccinationDate)}</div>
+    <div class="status ${status.late ? "late" : ""}">${status.text}</div>
+    <div class="actions">
+      <button class="ghost" data-action="edit-vaccine" data-id="${esc(v.id)}">تعديل</button>
+      <button class="ghost danger" data-action="delete-vaccine" data-id="${esc(v.id)}">حذف</button>
+    </div>
+  </article>`;
+}
+function empty(message) { return `<div class="empty">${message}</div>`; }
 
 function render() {
-    document.getElementById("total").textContent = births.length;
-    let today = new Date().toISOString().slice(0,10);
-    document.getElementById("upcoming").textContent =
-        births.filter(x => x.birth >= today).length;
+  const main = document.getElementById("main");
+  const upcomingCount = records.filter(r => {
+    const birth = addOneYear(r.breedingDate);
+    const diff = dayDiff(birth);
+    return diff >= 0 && diff <= 30;
+  }).length;
 
-    document.getElementById("birthList").innerHTML = births.map((x,i) =>
-        `<div class="record"><b>${escapeHTML(x.name)}</b><br>
-        تاريخ الضراب: ${x.date}<br>تاريخ الولادة المتوقع: ${x.birth}<br>
-        <button onclick="removeRecord('birth',${i})">حذف</button></div>`
-    ).join("");
-
-    document.getElementById("vaccineList").innerHTML = vaccines.map((x,i) =>
-        `<div class="record"><b>${escapeHTML(x.name)}</b><br>
-        التطعيم: ${escapeHTML(x.type)}<br>
-        تاريخ التطعيم: ${x.date}<br>
-        القادم: ${x.next}<br>
-        <button onclick="removeRecord('vaccine',${i})">حذف</button></div>`
-    ).join("");
+  if (selectedTab === "الرئيسية") {
+    const latest = [...records].sort((a,b) => b.breedingDate-a.breedingDate);
+    main.innerHTML = `
+      <div class="stats">
+        <div class="stat"><div class="label">إجمالي الإضافات</div><div class="number">${records.length}</div></div>
+        <div class="stat"><div class="label">ولادات خلال 30 يوماً</div><div class="number">${upcomingCount}</div></div>
+      </div>
+      <button class="primary" data-action="new-record">＋ تسجيل إضافة جديدة</button>
+      <div class="section-heading">أحدث الإضافات</div>
+      ${latest.length ? latest.map(recordCard).join("") : empty("لا توجد أسماء مسجلة حتى الآن")}`;
+  } else if (selectedTab === "السجلات") {
+    const sorted = [...records].sort((a,b) => a.breedingDate-b.breedingDate);
+    main.innerHTML = `<div class="view-title">جميع السجلات (${records.length})</div>
+      ${sorted.length ? sorted.map(recordCard).join("") : empty("لا توجد سجلات")}`;
+  } else if (selectedTab === "التطعيمات") {
+    const sorted = [...vaccinations].sort((a,b) => b.vaccinationDate-a.vaccinationDate);
+    main.innerHTML = `<div class="view-title">إدارة التطعيمات</div>
+      <div class="detail" style="color:var(--muted)">إجمالي التطعيمات: ${vaccinations.length}</div>
+      <div style="height:18px"></div>
+      <button class="primary" data-action="new-vaccine">＋ تسجيل تطعيم جديد</button>
+      <div style="height:18px"></div>
+      ${sorted.length ? sorted.map(vaccinationCard).join("") : empty("لا توجد تطعيمات مسجلة حتى الآن")}`;
+  } else if (selectedTab === "بحث") {
+    const filtered = records.filter(r => r.name.toLocaleLowerCase("ar").includes(searchTerm.trim().toLocaleLowerCase("ar"))).sort((a,b) => a.breedingDate-b.breedingDate);
+    main.innerHTML = `<div class="view-title">البحث في الأسماء</div>
+      <div class="searchbox"><input id="searchInput" type="search" placeholder="اكتب الاسم للبحث" value="${esc(searchTerm)}"></div>
+      ${filtered.length ? filtered.map(recordCard).join("") : empty("لا توجد نتائج للبحث")}`;
+  } else {
+    main.innerHTML = `<div class="view-title">الإعدادات ومعلومات التطبيق</div>
+      <article class="card">
+        <div class="about-title">عليان ALYAN</div>
+        <div class="detail" style="margin-top:12px">تطبيق لإدارة ومتابعة الإبل</div>
+        <div class="detail" style="color:var(--muted)">يتم حفظ السجلات والتطعيمات على الجهاز</div>
+        <div style="height:22px"></div>
+        <div style="color:var(--gold);font-weight:bold">تصميم أبو فهد</div>
+        <div class="detail" style="color:var(--muted)">0554727575</div>
+      </article>`;
+  }
+  document.querySelectorAll("nav button").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === selectedTab);
+  });
 }
 
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, c => ({
-        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-    })[c]);
+function showModal(content) {
+  document.getElementById("modalContent").innerHTML = content;
+  document.getElementById("modalBackdrop").classList.add("show");
 }
+function closeModal() {
+  document.getElementById("modalBackdrop").classList.remove("show");
+  document.getElementById("modalContent").innerHTML = "";
+}
+function openRecordEditor(record=null) {
+  const editing = !!record;
+  showModal(`<h2>${editing ? "تعديل السجل" : "إضافة اسم جديد"}</h2>
+    <div class="field"><label for="editName">الاسم</label><input id="editName" maxlength="100" value="${editing ? esc(record.name) : ""}" placeholder="اكتب اسم الناقة"></div>
+    <div class="field"><label for="editDate">تاريخ الضراب</label><input id="editDate" type="date" value="${editing ? dateInputValue(record.breedingDate) : dateInputValue(Date.now())}"></div>
+    <div id="birthPreview" class="small-note"></div>
+    <div class="modal-actions"><button class="primary" style="width:auto" data-action="save-record" data-id="${editing ? esc(record.id) : ""}">حفظ</button><button class="secondary" data-action="close-modal">إلغاء</button></div>`);
+  updateBirthPreview();
+}
+function updateBirthPreview() {
+  const input = document.getElementById("editDate");
+  const preview = document.getElementById("birthPreview");
+  if (input && preview && input.value) {
+    preview.textContent = "تاريخ الولادة المتوقع: " + formatDate(addOneYear(parseDateToLocalNoon(input.value)));
+  }
+}
+function openVaccineEditor(v=null) {
+  const editing = !!v;
+  showModal(`<h2>${editing ? "تعديل التطعيم" : "تسجيل تطعيم جديد"}</h2>
+    <div class="field"><label for="vCamelName">اسم الناقة</label><input id="vCamelName" maxlength="100" value="${editing ? esc(v.camelName) : ""}" placeholder="اكتب اسم الناقة"></div>
+    <div class="field"><label for="vType">نوع التطعيم</label><input id="vType" maxlength="100" value="${editing ? esc(v.vaccineType) : ""}" placeholder="نوع التطعيم"></div>
+    <div class="field"><label for="vDate">تاريخ التطعيم</label><input id="vDate" type="date" value="${editing ? dateInputValue(v.vaccinationDate) : dateInputValue(Date.now())}"></div>
+    <div class="field"><label for="vNext">التطعيم القادم</label><input id="vNext" type="date" value="${editing ? dateInputValue(v.nextVaccinationDate) : dateInputValue(Date.now())}"></div>
+    <div class="modal-actions"><button class="primary" style="width:auto" data-action="save-vaccine" data-id="${editing ? esc(v.id) : ""}">حفظ</button><button class="secondary" data-action="close-modal">إلغاء</button></div>`);
+}
+
+document.addEventListener("click", event => {
+  const navButton = event.target.closest("nav button[data-tab]");
+  if (navButton) {
+    selectedTab = navButton.dataset.tab;
+    render();
+    return;
+  }
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+  const action = button.dataset.action;
+  const id = button.dataset.id;
+
+  if (action === "new-record") openRecordEditor();
+  if (action === "new-vaccine") openVaccineEditor();
+  if (action === "close-modal") closeModal();
+
+  if (action === "edit-record") {
+    const record = records.find(r => r.id === id);
+    if (record) openRecordEditor(record);
+  }
+  if (action === "delete-record") {
+    const record = records.find(r => r.id === id);
+    if (record && confirm(`هل تريد حذف ${record.name}؟ ستبقى سجلات التطعيمات محفوظة.`)) {
+      records = records.filter(r => r.id !== id);
+      saveRecords(); render();
+    }
+  }
+  if (action === "save-record") {
+    const name = document.getElementById("editName").value.trim();
+    const date = document.getElementById("editDate").value;
+    if (!name || !date) { alert("يرجى إدخال الاسم وتاريخ الضراب"); return; }
+    const old = records.find(r => r.id === id);
+    if (old) {
+      records = records.map(r => r.id === id ? {...r, name, breedingDate:parseDateToLocalNoon(date)} : r);
+    } else {
+      records.push({id:makeId(), name, breedingDate:parseDateToLocalNoon(date)});
+    }
+    saveRecords(); closeModal(); render();
+  }
+  if (action === "edit-vaccine") {
+    const v = vaccinations.find(x => x.id === id);
+    if (v) openVaccineEditor(v);
+  }
+  if (action === "delete-vaccine") {
+    const v = vaccinations.find(x => x.id === id);
+    if (v && confirm(`هل تريد حذف تطعيم ${v.vaccineType} للناقة ${v.camelName}؟`)) {
+      vaccinations = vaccinations.filter(x => x.id !== id);
+      saveVaccinations(); render();
+    }
+  }
+  if (action === "save-vaccine") {
+    const camelName = document.getElementById("vCamelName").value.trim();
+    const vaccineType = document.getElementById("vType").value.trim();
+    const date = document.getElementById("vDate").value;
+    const next = document.getElementById("vNext").value;
+    if (!camelName) { alert("يرجى كتابة اسم الناقة"); return; }
+    if (!vaccineType) { alert("يرجى إدخال نوع التطعيم"); return; }
+    if (!date || !next) { alert("يرجى إدخال تاريخ التطعيم والتطعيم القادم"); return; }
+    const vaccinationDate = parseDateToLocalNoon(date);
+    const nextVaccinationDate = parseDateToLocalNoon(next);
+    if (nextVaccinationDate < vaccinationDate) { alert("تاريخ التطعيم القادم لا يمكن أن يسبق تاريخ التطعيم"); return; }
+    const old = vaccinations.find(x => x.id === id);
+    const updated = {
+      id: old ? old.id : makeId(),
+      camelId: "",
+      camelName,
+      vaccineType,
+      vaccinationDate,
+      nextVaccinationDate
+    };
+    if (old) vaccinations = vaccinations.map(x => x.id === id ? updated : x);
+    else vaccinations.push(updated);
+    saveVaccinations(); closeModal(); render();
+  }
+});
+
+document.addEventListener("input", event => {
+  if (event.target.id === "searchInput") {
+    searchTerm = event.target.value;
+    const pos = event.target.selectionStart;
+    render();
+    const input = document.getElementById("searchInput");
+    input.focus();
+    input.setSelectionRange(pos, pos);
+  }
+  if (event.target.id === "editDate") updateBirthPreview();
+});
+document.getElementById("modalBackdrop").addEventListener("click", event => {
+  if (event.target.id === "modalBackdrop") closeModal();
+});
 
 render();
-</script>
-<script>
+
 if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js");
-    });
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
 }
-</script></body>
+</script>
+</body>
 </html>
