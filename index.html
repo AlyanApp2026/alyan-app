@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -97,28 +98,53 @@ function safeParse(key) {
     return raw ? JSON.parse(raw) : null;
   } catch (_) { return null; }
 }
+
 function makeId() {
   return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() :
     "alyan-" + Date.now() + "-" + Math.random().toString(16).slice(2);
 }
+
 function parseDateToLocalNoon(value) {
-  if (typeof value === "number") return value;
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : NaN;
+  }
+
   const parts = String(value || "").split("-").map(Number);
-  if (parts.length !== 3 || !parts.every(Number.isFinite)) return Date.now();
-  return new Date(parts[0], parts[1]-1, parts[2], 12, 0, 0, 0).getTime();
+
+  if (
+    parts.length !== 3 ||
+    !parts.every(Number.isFinite) ||
+    parts[0] < 1900 ||
+    parts[1] < 1 || parts[1] > 12 ||
+    parts[2] < 1 || parts[2] > 31
+  ) return NaN;
+
+  const date = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
+
+  if (
+    date.getFullYear() !== parts[0] ||
+    date.getMonth() !== parts[1] - 1 ||
+    date.getDate() !== parts[2]
+  ) return NaN;
+
+  return date.getTime();
 }
+
 function formatDate(timestamp) {
   return new Intl.DateTimeFormat("ar-SA-u-ca-gregory", {
     day:"2-digit", month:"2-digit", year:"numeric"
   }).format(new Date(timestamp));
 }
+
 function dateInputValue(timestamp) {
   const d = new Date(timestamp);
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
+
 function startOfToday() {
   const d = new Date(); d.setHours(0,0,0,0); return d.getTime();
 }
+
 function addOneYear(timestamp) {
   const d = new Date(timestamp);
   const month = d.getMonth(), day = d.getDate();
@@ -128,11 +154,11 @@ function addOneYear(timestamp) {
   }
   return d.getTime();
 }
+
 function dayDiff(target) {
   return Math.floor((new Date(target).setHours(0,0,0,0) - startOfToday()) / 86400000);
 }
 
-// ترحيل بيانات نسخة الآيفون القديمة إلى بنية أندرويد دون حذف المفاتيح القديمة.
 function loadInitialData() {
   let records = safeParse(KEY_RECORDS);
   let vaccinations = safeParse(KEY_VACCINATIONS);
@@ -143,7 +169,7 @@ function loadInitialData() {
       id: item.id || makeId(),
       name: String(item.name || ""),
       breedingDate: parseDateToLocalNoon(item.date || item.breedingDate)
-    })) : [];
+    })).filter(item => item.name && Number.isFinite(item.breedingDate)) : [];
     localStorage.setItem(KEY_RECORDS, JSON.stringify(records));
   }
 
@@ -156,9 +182,14 @@ function loadInitialData() {
       vaccineType: String(item.vaccineType || item.type || ""),
       vaccinationDate: parseDateToLocalNoon(item.vaccinationDate || item.date),
       nextVaccinationDate: parseDateToLocalNoon(item.nextVaccinationDate || item.next)
-    })) : [];
+    })).filter(item =>
+      item.camelName && item.vaccineType &&
+      Number.isFinite(item.vaccinationDate) &&
+      Number.isFinite(item.nextVaccinationDate)
+    ) : [];
     localStorage.setItem(KEY_VACCINATIONS, JSON.stringify(vaccinations));
   }
+
   return { records, vaccinations };
 }
 
@@ -171,20 +202,24 @@ let searchTerm = "";
 function saveRecords() {
   localStorage.setItem(KEY_RECORDS, JSON.stringify(records));
 }
+
 function saveVaccinations() {
   localStorage.setItem(KEY_VACCINATIONS, JSON.stringify(vaccinations));
 }
+
 function esc(value) {
   return String(value).replace(/[&<>"']/g, c => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
   })[c]);
 }
+
 function statusText(target, noun) {
   const days = dayDiff(target);
   if (days > 0) return {text:`متبقي ${days} يوم ${noun}`, late:false};
   if (days === 0) return {text:`موعد ${noun} اليوم`, late:false};
   return {text:`متأخر عن موعد ${noun} بـ ${Math.abs(days)} يوم`, late:true};
 }
+
 function recordCard(record) {
   const birth = addOneYear(record.breedingDate);
   const status = statusText(birth, "الولادة");
@@ -199,6 +234,7 @@ function recordCard(record) {
     </div>
   </article>`;
 }
+
 function vaccinationCard(v) {
   const status = statusText(v.nextVaccinationDate, "التطعيم القادم");
   return `<article class="card">
@@ -213,7 +249,10 @@ function vaccinationCard(v) {
     </div>
   </article>`;
 }
-function empty(message) { return `<div class="empty">${message}</div>`; }
+
+function empty(message) {
+  return `<div class="empty">${message}</div>`;
+}
 
 function render() {
   const main = document.getElementById("main");
@@ -257,11 +296,16 @@ function render() {
         <div class="detail" style="margin-top:12px">تطبيق لإدارة ومتابعة الإبل</div>
         <div class="detail" style="color:var(--muted)">يتم حفظ السجلات والتطعيمات على الجهاز</div>
         <button class="primary" data-action="export-data" style="margin-top:18px">تصدير السجلات والتطعيمات</button>
+        <label class="primary" for="importFile" style="display:block;text-align:center;margin-top:12px;cursor:pointer">
+          استيراد السجلات والتطعيمات
+        </label>
+        <input id="importFile" type="file" accept=".json,application/json" style="display:none">
         <div style="height:22px"></div>
         <div style="color:var(--gold);font-weight:bold">تصميم أبو فهد</div>
         <div class="detail" style="color:var(--muted)">0554727575</div>
       </article>`;
   }
+
   document.querySelectorAll("nav button").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.tab === selectedTab);
   });
@@ -271,10 +315,12 @@ function showModal(content) {
   document.getElementById("modalContent").innerHTML = content;
   document.getElementById("modalBackdrop").classList.add("show");
 }
+
 function closeModal() {
   document.getElementById("modalBackdrop").classList.remove("show");
   document.getElementById("modalContent").innerHTML = "";
 }
+
 function openRecordEditor(record=null) {
   const editing = !!record;
   showModal(`<h2>${editing ? "تعديل السجل" : "إضافة اسم جديد"}</h2>
@@ -284,6 +330,7 @@ function openRecordEditor(record=null) {
     <div class="modal-actions"><button class="primary" style="width:auto" data-action="save-record" data-id="${editing ? esc(record.id) : ""}">حفظ</button><button class="secondary" data-action="close-modal">إلغاء</button></div>`);
   updateBirthPreview();
 }
+
 function updateBirthPreview() {
   const input = document.getElementById("editDate");
   const preview = document.getElementById("birthPreview");
@@ -291,6 +338,7 @@ function updateBirthPreview() {
     preview.textContent = "تاريخ الولادة المتوقع: " + formatDate(addOneYear(parseDateToLocalNoon(input.value)));
   }
 }
+
 function openVaccineEditor(v=null) {
   const editing = !!v;
   showModal(`<h2>${editing ? "تعديل التطعيم" : "تسجيل تطعيم جديد"}</h2>
@@ -308,11 +356,14 @@ document.addEventListener("click", event => {
     render();
     return;
   }
+
   const button = event.target.closest("[data-action]");
   if (!button) return;
+
   const action = button.dataset.action;
   const id = button.dataset.id;
-    if (action === "export-data") {
+
+  if (action === "export-data") {
     const data = {
       births: safeParse(LEGACY_BIRTHS) || [],
       vaccines: safeParse(LEGACY_VACCINES) || [],
@@ -346,47 +397,73 @@ document.addEventListener("click", event => {
     const record = records.find(r => r.id === id);
     if (record) openRecordEditor(record);
   }
+
   if (action === "delete-record") {
     const record = records.find(r => r.id === id);
     if (record && confirm(`هل تريد حذف ${record.name}؟ ستبقى سجلات التطعيمات محفوظة.`)) {
       records = records.filter(r => r.id !== id);
-      saveRecords(); render();
+      saveRecords();
+      render();
     }
   }
+
   if (action === "save-record") {
     const name = document.getElementById("editName").value.trim();
     const date = document.getElementById("editDate").value;
     if (!name || !date) { alert("يرجى إدخال الاسم وتاريخ الضراب"); return; }
+
+    const breedingDate = parseDateToLocalNoon(date);
+    if (!Number.isFinite(breedingDate)) { alert("تاريخ الضراب غير صحيح"); return; }
+
     const old = records.find(r => r.id === id);
     if (old) {
-      records = records.map(r => r.id === id ? {...r, name, breedingDate:parseDateToLocalNoon(date)} : r);
+      records = records.map(r => r.id === id ? {...r, name, breedingDate} : r);
     } else {
-      records.push({id:makeId(), name, breedingDate:parseDateToLocalNoon(date)});
+      records.push({id:makeId(), name, breedingDate});
     }
-    saveRecords(); closeModal(); render();
+
+    saveRecords();
+    closeModal();
+    render();
   }
+
   if (action === "edit-vaccine") {
     const v = vaccinations.find(x => x.id === id);
     if (v) openVaccineEditor(v);
   }
+
   if (action === "delete-vaccine") {
     const v = vaccinations.find(x => x.id === id);
     if (v && confirm(`هل تريد حذف تطعيم ${v.vaccineType} للناقة ${v.camelName}؟`)) {
       vaccinations = vaccinations.filter(x => x.id !== id);
-      saveVaccinations(); render();
+      saveVaccinations();
+      render();
     }
   }
+
   if (action === "save-vaccine") {
     const camelName = document.getElementById("vCamelName").value.trim();
     const vaccineType = document.getElementById("vType").value.trim();
     const date = document.getElementById("vDate").value;
     const next = document.getElementById("vNext").value;
+
     if (!camelName) { alert("يرجى كتابة اسم الناقة"); return; }
     if (!vaccineType) { alert("يرجى إدخال نوع التطعيم"); return; }
     if (!date || !next) { alert("يرجى إدخال تاريخ التطعيم والتطعيم القادم"); return; }
+
     const vaccinationDate = parseDateToLocalNoon(date);
     const nextVaccinationDate = parseDateToLocalNoon(next);
-    if (nextVaccinationDate < vaccinationDate) { alert("تاريخ التطعيم القادم لا يمكن أن يسبق تاريخ التطعيم"); return; }
+
+    if (!Number.isFinite(vaccinationDate) || !Number.isFinite(nextVaccinationDate)) {
+      alert("يرجى إدخال تواريخ صحيحة");
+      return;
+    }
+
+    if (nextVaccinationDate < vaccinationDate) {
+      alert("تاريخ التطعيم القادم لا يمكن أن يسبق تاريخ التطعيم");
+      return;
+    }
+
     const old = vaccinations.find(x => x.id === id);
     const updated = {
       id: old ? old.id : makeId(),
@@ -396,9 +473,13 @@ document.addEventListener("click", event => {
       vaccinationDate,
       nextVaccinationDate
     };
+
     if (old) vaccinations = vaccinations.map(x => x.id === id ? updated : x);
     else vaccinations.push(updated);
-    saveVaccinations(); closeModal(); render();
+
+    saveVaccinations();
+    closeModal();
+    render();
   }
 });
 
@@ -411,8 +492,139 @@ document.addEventListener("input", event => {
     input.focus();
     input.setSelectionRange(pos, pos);
   }
+
   if (event.target.id === "editDate") updateBirthPreview();
 });
+
+document.addEventListener("change", async event => {
+  if (event.target.id !== "importFile") return;
+
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  try {
+    const data = JSON.parse(await file.text());
+
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      throw new Error("ملف غير صالح");
+    }
+
+    const sourceRecords =
+      Array.isArray(data.records) && data.records.length
+        ? data.records
+        : data.births;
+
+    const sourceVaccines =
+      Array.isArray(data.vaccinations) && data.vaccinations.length
+        ? data.vaccinations
+        : data.vaccines;
+
+    if (!Array.isArray(sourceRecords) || !Array.isArray(sourceVaccines)) {
+      throw new Error("الملف لا يحتوي على بيانات عليان");
+    }
+
+    const importedRecords = [];
+    const importedVaccines = [];
+
+    sourceRecords.forEach(item => {
+      if (!item || typeof item !== "object") return;
+
+      const name = String(item.name || "").trim();
+      const dateValue = item.breedingDate ?? item.date;
+      if (!name || dateValue == null || dateValue === "") return;
+
+      const breedingDate = parseDateToLocalNoon(dateValue);
+      if (!Number.isFinite(breedingDate)) return;
+
+      importedRecords.push({id:makeId(), name, breedingDate});
+    });
+
+    sourceVaccines.forEach(item => {
+      if (!item || typeof item !== "object") return;
+
+      const camelName = String(item.camelName || item.name || "").trim();
+      const vaccineType = String(item.vaccineType || item.type || "").trim();
+      const dateValue = item.vaccinationDate ?? item.date;
+      const nextValue = item.nextVaccinationDate ?? item.next;
+
+      if (!camelName || !vaccineType || dateValue == null || nextValue == null) return;
+
+      const vaccinationDate = parseDateToLocalNoon(dateValue);
+      const nextVaccinationDate = parseDateToLocalNoon(nextValue);
+
+      if (
+        !Number.isFinite(vaccinationDate) ||
+        !Number.isFinite(nextVaccinationDate) ||
+        nextVaccinationDate < vaccinationDate
+      ) return;
+
+      importedVaccines.push({
+        id:makeId(),
+        camelId:"",
+        camelName,
+        vaccineType,
+        vaccinationDate,
+        nextVaccinationDate
+      });
+    });
+
+    if (!importedRecords.length && !importedVaccines.length) {
+      throw new Error("لا توجد بيانات صالحة للاستيراد");
+    }
+
+    const confirmed = confirm(
+      `تم العثور على ${importedRecords.length} سجل و${importedVaccines.length} تطعيم صالح.\n` +
+      "سيتم دمجها مع البيانات الموجودة دون حذفها. هل تريد المتابعة؟"
+    );
+
+    if (!confirmed) return;
+
+    let addedRecords = 0;
+    let addedVaccines = 0;
+
+    const recordKey = r => `${r.name.trim()}|${r.breedingDate}`;
+    const existingRecordKeys = new Set(records.map(recordKey));
+
+    importedRecords.forEach(item => {
+      if (!existingRecordKeys.has(recordKey(item))) {
+        records.push(item);
+        existingRecordKeys.add(recordKey(item));
+        addedRecords++;
+      }
+    });
+
+    const vaccineKey = v =>
+      `${v.camelName.trim()}|${v.vaccineType.trim()}|${v.vaccinationDate}|${v.nextVaccinationDate}`;
+
+    const existingVaccineKeys = new Set(vaccinations.map(vaccineKey));
+
+    importedVaccines.forEach(item => {
+      if (!existingVaccineKeys.has(vaccineKey(item))) {
+        vaccinations.push(item);
+        existingVaccineKeys.add(vaccineKey(item));
+        addedVaccines++;
+      }
+    });
+
+    saveRecords();
+    saveVaccinations();
+
+    alert(
+      "اكتمل الاستيراد.\n" +
+      "السجلات الجديدة: " + addedRecords +
+      "\nالتطعيمات الجديدة: " + addedVaccines
+    );
+
+    selectedTab = "الرئيسية";
+    render();
+
+  } catch (error) {
+    alert("تعذر استيراد الملف. تأكد من اختيار ملف alyan-backup.json الصحيح.");
+  }
+
+  event.target.value = "";
+});
+
 document.getElementById("modalBackdrop").addEventListener("click", event => {
   if (event.target.id === "modalBackdrop") closeModal();
 });
