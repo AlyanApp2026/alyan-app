@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "alyan-v3";
+const CACHE_NAME = "alyan-v4";
 const FILES = [
   "./",
   "./index.html",
