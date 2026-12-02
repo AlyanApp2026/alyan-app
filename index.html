@@ -256,6 +256,7 @@ function render() {
         <div class="about-title">عليان ALYAN</div>
         <div class="detail" style="margin-top:12px">تطبيق لإدارة ومتابعة الإبل</div>
         <div class="detail" style="color:var(--muted)">يتم حفظ السجلات والتطعيمات على الجهاز</div>
+        <button class="primary" data-action="export-data" style="margin-top:18px">تصدير السجلات والتطعيمات</button>
         <div style="height:22px"></div>
         <div style="color:var(--gold);font-weight:bold">تصميم أبو فهد</div>
         <div class="detail" style="color:var(--muted)">0554727575</div>
@@ -311,6 +312,31 @@ document.addEventListener("click", event => {
   if (!button) return;
   const action = button.dataset.action;
   const id = button.dataset.id;
+    if (action === "export-data") {
+    const data = {
+      births: safeParse(LEGACY_BIRTHS) || [],
+      vaccines: safeParse(LEGACY_VACCINES) || [],
+      records: safeParse(KEY_RECORDS) || [],
+      vaccinations: safeParse(KEY_VACCINATIONS) || [],
+      exportDate: new Date().toISOString()
+    };
+
+    const file = new Blob(
+      [JSON.stringify(data, null, 2)],
+      { type: "application/json;charset=utf-8" }
+    );
+
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "alyan-backup.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    alert("تم تجهيز ملف السجلات والتطعيمات");
+    return;
+  }
 
   if (action === "new-record") openRecordEditor();
   if (action === "new-vaccine") openVaccineEditor();
